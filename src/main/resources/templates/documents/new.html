@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>書類登録 | 書類棚</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header><a th:href="@{/}" class="brand">書類棚</a></header>
+<main>
+    <h1>書類登録</h1>
+
+    <!-- 20MBを超えるファイルが送られたときのエラー(共通のエラー処理から表示) -->
+    <p class="error-box" th:if="${uploadError}" th:text="${uploadError}">添付ファイルは10MB以下にしてください</p>
+    <!-- enctype="multipart/form-data" はファイルを送るために必要な指定です -->
+    <form th:action="@{/documents}" th:object="${documentForm}" method="post"
+          enctype="multipart/form-data" accept-charset="UTF-8" class="entry">
+
+        <p class="error-box" th:if="${#fields.hasAnyErrors()}">
+            入力内容に問題があります。赤字の項目を確認してください。
+        </p>
+
+        <div class="field">
+            <label for="name">書類名 <span class="required">必須</span></label>
+            <input type="text" id="name" th:field="*{name}" maxlength="100">
+            <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">エラー</p>
+        </div>
+
+        <div class="field">
+            <span class="label">分類 <span class="required">必須</span></span>
+            <label class="inline" th:each="c : ${categories}">
+                <input type="radio" th:field="*{category}" th:value="${c.name()}">
+                <span th:text="${c.label}">手順書</span>
+            </label>
+            <p class="error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">エラー</p>
+        </div>
+
+        <div class="field">
+            <label for="description">説明 <span class="optional">任意</span></label>
+            <textarea id="description" th:field="*{description}" rows="4" maxlength="1000"></textarea>
+            <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">エラー</p>
+        </div>
+
+        <div class="field">
+            <label for="file">添付ファイル <span class="required">必須</span></label>
+            <input type="file" id="file" name="file" accept=".pdf,.docx,.xlsx,.txt">
+            <p class="hint">pdf・docx・xlsx・txt のみ、10MBまで</p>
+            <p class="error" th:if="${#fields.hasErrors('file')}" th:errors="*{file}">エラー</p>
+            <p class="hint" th:if="${#fields.hasAnyErrors()}">※ 安全のため、エラー時は添付ファイルをもう一度選び直してください。</p>
+        </div>
+
+        <p class="hint">登録すると「第1版」として記録されます。</p>
+        <button type="submit">登録する</button>
+        <a th:href="@{/documents}">一覧に戻る</a>
+    </form>
+</main>
+</body>
+</html>

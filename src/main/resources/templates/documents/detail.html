@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${document.name} + ' | 書類棚'">書類詳細 | 書類棚</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header><a th:href="@{/}" class="brand">書類棚</a></header>
+<main>
+    <p><a th:href="@{/documents}">&larr; 書類一覧に戻る</a></p>
+    <h1 th:text="${document.name}">作業手順書</h1>
+
+    <p class="message" th:if="${message}" th:text="${message}">第2版を登録しました</p>
+
+    <!-- 書類の情報 -->
+    <table class="info">
+        <tr>
+            <th>分類</th>
+            <td th:text="${document.category.label}">手順書</td>
+        </tr>
+        <tr>
+            <th>説明</th>
+            <td class="multiline" th:text="${document.description ?: '(なし)'}">説明</td>
+        </tr>
+        <tr>
+            <th>最新の版</th>
+            <td th:text="|第${document.latestVersionNumber}版|">第1版</td>
+        </tr>
+    </table>
+
+    <!-- 版の履歴(新しい版が上) -->
+    <h2>版の履歴</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>版数</th>
+            <th>更新日</th>
+            <th>変更理由</th>
+            <th>ファイル名(クリックでダウンロード)</th>
+            <th>サイズ</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="v : ${document.versionsNewestFirst}">
+            <td class="nowrap">
+                <span th:text="|第${v.versionNumber}版|">第1版</span>
+                <span class="badge" th:if="${v.versionNumber == document.latestVersionNumber}">最新</span>
+            </td>
+            <td class="nowrap" th:text="${#temporals.format(v.createdAt, 'yyyy/MM/dd HH:mm')}">2026/12/02 10:00</td>
+            <td class="multiline" th:text="${v.changeReason}">新規登録</td>
+            <td>
+                <a th:href="@{/documents/{id}/versions/{ver}/download(id=${document.id}, ver=${v.versionNumber})}"
+                   th:text="${v.originalFileName}">手順書.pdf</a>
+            </td>
+            <td class="nowrap" th:text="${v.fileSize < 1024}
+                    ? |${v.fileSize} バイト|
+                    : (${v.fileSize < 1048576}
+                        ? |${#numbers.formatDecimal(v.fileSize / 1024.0, 1, 'COMMA', 1, 'POINT')} KB|
+                        : |${#numbers.formatDecimal(v.fileSize / 1048576.0, 1, 'COMMA', 1, 'POINT')} MB|)">12.3 KB</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- 新しい版のアップロード -->
+    <h2>新しい版をアップロード</h2>
+    <p class="error-box" th:if="${uploadError}" th:text="${uploadError}">添付ファイルは10MB以下にしてください</p>
+
+    <form th:action="@{/documents/{id}/versions(id=${document.id})}" th:object="${newVersionForm}" method="post"
+          enctype="multipart/form-data" accept-charset="UTF-8" class="entry">
+
+        <p class="error-box" th:if="${#fields.hasAnyErrors()}">
+            入力内容に問題があります。赤字の項目を確認してください。版は追加されていません。
+        </p>
+
+        <div class="field">
+            <label for="file">添付ファイル <span class="required">必須</span></label>
+            <input type="file" id="file" name="file" accept=".pdf,.docx,.xlsx,.txt">
+            <p class="hint">pdf・docx・xlsx・txt のみ、10MBまで</p>
+            <p class="error" th:if="${#fields.hasErrors('file')}" th:errors="*{file}">エラー</p>
+            <p class="hint" th:if="${#fields.hasAnyErrors()}">※ 安全のため、エラー時は添付ファイルをもう一度選び直してください。</p>
+        </div>
+
+        <div class="field">
+            <label for="changeReason">変更理由 <span class="required">必須</span></label>
+            <textarea id="changeReason" th:field="*{changeReason}" rows="3" maxlength="1000"></textarea>
+            <p class="error" th:if="${#fields.hasErrors('changeReason')}" th:errors="*{changeReason}">エラー</p>
+        </div>
+
+        <p class="hint" th:text="|登録すると「第${document.latestVersionNumber + 1}版」になります。古い版はそのまま残ります。|">
+            登録すると「第2版」になります。
+        </p>
+        <button type="submit">新しい版を登録する</button>
+    </form>
+</main>
+</body>
+</html>

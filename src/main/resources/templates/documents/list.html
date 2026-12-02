@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>書類一覧 | 書類棚</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header><a th:href="@{/}" class="brand">書類棚</a></header>
+<main>
+    <h1>書類一覧</h1>
+
+    <p class="message" th:if="${message}" th:text="${message}">登録しました</p>
+
+    <!-- 検索フォーム:GET で送るので、検索条件がURLに残ります -->
+    <form th:action="@{/documents}" method="get" class="search">
+        <label>書類名
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="キーワード">
+        </label>
+        <label>分類
+            <select name="category">
+                <option value="">すべて</option>
+                <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}"
+                        th:selected="${c == selectedCategory}">手順書</option>
+            </select>
+        </label>
+        <button type="submit">検索</button>
+        <a th:href="@{/documents}">条件をクリア</a>
+    </form>
+
+    <p><a th:href="@{/documents/new}" class="button">新規登録</a></p>
+
+    <table th:if="${!documents.isEmpty()}">
+        <thead>
+        <tr>
+            <th>書類名</th>
+            <th>分類</th>
+            <th>最新の版</th>
+            <th>更新日</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="d : ${documents}">
+            <td class="doc-name">
+                <a th:href="@{/documents/{id}(id=${d.id})}" th:text="${d.name}">作業手順書</a>
+            </td>
+            <td th:text="${d.category.label}">手順書</td>
+            <td th:text="|第${d.latestVersionNumber}版|">第1版</td>
+            <td th:text="${#temporals.format(d.updatedAt, 'yyyy/MM/dd HH:mm')}">2026/12/02 10:00</td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${documents.isEmpty()}" class="empty">該当する書類はありません。</p>
+</main>
+</body>
+</html>
